@@ -9,10 +9,9 @@ import com.bookingflow.domain.port.out.BookingRepositoryPort;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import javax.swing.text.html.Option;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.UUID;
+import java.util.*;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -82,20 +81,25 @@ public class CreateBookingServiceTest {
 
     static class InMemoryBookingRepository implements BookingRepositoryPort {
 
-        private final List<Booking> bookings = new ArrayList<>();
+        private final Map<UUID,Booking> bookings = new HashMap<>();
 
         @Override
         public Booking save(Booking booking) {
-            bookings.add(booking);
+            bookings.put(booking.getId(), booking);
             return booking;
         }
 
         @Override
         public List<Booking> findConfirmedByBusiness(UUID businessId) {
-            return bookings.stream()
+            return bookings.values().stream()
                     .filter(booking -> booking.getBusinessId().equals(businessId)
                             && booking.getStatus() == BookingStatus.CONFIRMED)
                     .toList();
+        }
+
+        @Override
+        public Optional<Booking> findById(UUID id) {
+            return Optional.ofNullable(bookings.get(id));
         }
     }
 }
