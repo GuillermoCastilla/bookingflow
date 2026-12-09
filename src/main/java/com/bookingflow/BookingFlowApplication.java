@@ -4,8 +4,8 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 @SpringBootApplication
-public class BookingFlowApplicaton {
+public class BookingFlowApplication {
     public static void main(String[] args) {
-        SpringApplication.run(BookingFlowApplicaton.class, args);
+        SpringApplication.run(BookingFlowApplication.class, args);
     }
 }

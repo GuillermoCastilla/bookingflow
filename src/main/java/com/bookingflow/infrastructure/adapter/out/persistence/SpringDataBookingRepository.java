@@ -1,4 +1,4 @@
-package com.bookingflow.infrastructure.adapter.out.persistance;
+package com.bookingflow.infrastructure.adapter.out.persistence;
 
 import com.bookingflow.domain.model.BookingStatus;
 import org.springframework.data.jpa.repository.JpaRepository;

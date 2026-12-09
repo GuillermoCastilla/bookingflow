@@ -1,9 +1,8 @@
-package com.bookingflow.infrastructure.adapter.out.persistance;
+package com.bookingflow.infrastructure.adapter.out.persistence;
 
 import com.bookingflow.domain.model.Booking;
 import com.bookingflow.domain.model.BookingStatus;
 import com.bookingflow.domain.port.out.BookingRepositoryPort;
-import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -29,9 +28,10 @@ public class JpaBookingRepositoryAdapter implements BookingRepositoryPort {
 
     @Override
     public List<Booking> findConfirmedByBusiness(UUID businessId) {
-        return repository.findByBusinessIdAndStatus(
-                businessId, BookingStatus.CONFIRMED).
-                stream().map(BookingPersistenceMapper::toDomain).toList();
+        return repository.findByBusinessIdAndStatus(businessId, BookingStatus.CONFIRMED)
+                .stream()
+                .map(BookingPersistenceMapper::toDomain)
+                .toList();
     }
 
     @Override

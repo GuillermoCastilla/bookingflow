@@ -1,9 +1,10 @@
-package com.bookingflow.infrastructure.adapter.out.persistance;
+package com.bookingflow.infrastructure.adapter.out.persistence;
 
 import com.bookingflow.domain.model.Booking;
 import com.bookingflow.domain.model.TimeSlot;
 
 public class BookingPersistenceMapper {
+
     public static BookingEntity toEntity(Booking booking) {
         return new BookingEntity(
                 booking.getId(),
@@ -16,16 +17,14 @@ public class BookingPersistenceMapper {
         );
     }
 
-    public static Booking toDomain(BookingEntity booking) {
+    public static Booking toDomain(BookingEntity entity) {
         return new Booking(
-                booking.getId(),
-                booking.getBusinessId(),
-                booking.getService_id(),
-                booking.getCustomer_id(),
-                new TimeSlot(
-                        booking.getStart_time(),
-                        booking.getEnd_time()
-                ),
-                booking.getStatus());
+                entity.getId(),
+                entity.getBusinessId(),
+                entity.getServiceId(),
+                entity.getCustomerId(),
+                new TimeSlot(entity.getStartTime(), entity.getEndTime()),
+                entity.getStatus()
+        );
     }
 }
