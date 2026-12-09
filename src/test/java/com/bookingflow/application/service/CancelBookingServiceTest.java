@@ -31,7 +31,7 @@ public class CancelBookingServiceTest {
     }
 
     @Test
-    void shoudCancelAnExistingBooking() {
+    void shouldCancelAnExistingBooking() {
         UUID businessId = UUID.randomUUID();
         TimeSlot timeSlot = new TimeSlot(
                 LocalDateTime.of(2026, 12, 10, 10, 20),
@@ -42,21 +42,24 @@ public class CancelBookingServiceTest {
         );
         UUID bookingId = createBookingService.execute(command).getId();
 
-        CancelBookingCommand  command2 = new CancelBookingCommand(bookingId, LocalDateTime.now(), 1);
-        cancelBookingService.execute(command2);
+        LocalDateTime now = LocalDateTime.of(2026, 12, 10, 8, 0);
+        CancelBookingCommand cancelCommand = new CancelBookingCommand(bookingId, now, 1);
+        cancelBookingService.execute(cancelCommand);
 
-        assertEquals(BookingStatus.CANCELLED, repository.findById(bookingId).get().getStatus());
+        assertEquals(BookingStatus.CANCELLED, repository.findById(bookingId).orElseThrow().getStatus());
+        assertEquals(0, repository.findConfirmedByBusiness(businessId).size());
     }
 
     @Test
-    void shouldThrowExceptionWhenBookingIdIsNotExisting(){
-        CancelBookingCommand command = new CancelBookingCommand(UUID.randomUUID(), LocalDateTime.now(), 1);
+    void shouldThrowExceptionWhenBookingIdDoesNotExist() {
+        LocalDateTime now = LocalDateTime.of(2026, 12, 10, 8, 0);
+        CancelBookingCommand command = new CancelBookingCommand(UUID.randomUUID(), now, 1);
 
-        assertThrows(BookingNotFoundException.class,  () -> cancelBookingService.execute(command));
+        assertThrows(BookingNotFoundException.class, () -> cancelBookingService.execute(command));
     }
 
     @Test
-    void shouldThrowExceptionWhenCancellationIsToCloseToTimeSlot(){
+    void shouldThrowExceptionWhenCancellationIsTooCloseToTimeSlot() {
         UUID businessId = UUID.randomUUID();
         TimeSlot timeSlot = new TimeSlot(
                 LocalDateTime.of(2026, 12, 10, 10, 20),
@@ -67,9 +70,10 @@ public class CancelBookingServiceTest {
         );
         UUID bookingId = createBookingService.execute(command).getId();
 
-        CancelBookingCommand  command2 = new CancelBookingCommand(bookingId, LocalDateTime.now(), 1000);
+        LocalDateTime now = LocalDateTime.of(2026, 12, 10, 10, 0);
+        CancelBookingCommand cancelCommand = new CancelBookingCommand(bookingId, now, 1);
 
-        assertThrows(BookingCancellationException.class,   () -> cancelBookingService.execute(command2));
+        assertThrows(BookingCancellationException.class, () -> cancelBookingService.execute(cancelCommand));
     }
 
     static class InMemoryBookingRepository implements BookingRepositoryPort {
@@ -83,8 +87,8 @@ public class CancelBookingServiceTest {
 
         @Override
         public List<Booking> findConfirmedByBusiness(UUID businessId) {
-            return bookings.values().stream().filter(
-                    booking -> booking.getBusinessId().equals(businessId)
+            return bookings.values().stream()
+                    .filter(booking -> booking.getBusinessId().equals(businessId)
                             && booking.getStatus() == BookingStatus.CONFIRMED)
                     .toList();
         }
